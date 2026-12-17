@@ -1,0 +1,38 @@
+main > .lead { display: grid; gap: 28px; min-width: 0; }
+.lede { color: var(--muted); }
+.scroll { overflow-x: auto; max-width: 100%; }
+section.cat > *, figure { min-width: 0; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid hsl(var(--h) var(--tint-bd-s) var(--tint-bd-l)); }
+thead th { font-size: 13px; font-weight: 600; }
+tbody th { font-weight: 600; }
+code { font: 13px var(--mono); }
+figure { margin: 14px 0 0; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+figure.diagram figcaption { margin: 0 0 8px; color: var(--fg); font-weight: 600; }
+figure.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figure.shot img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.shots { display: grid; gap: 18px; }
+svg .b { stroke-width: 1.2; }
+svg .b-you { fill: hsl(215 var(--tint-s) var(--tint-l)); stroke: hsl(215 var(--tint-bd-s) var(--tint-bd-l)); }
+svg .b-mod { fill: hsl(265 var(--tint-s) var(--tint-l)); stroke: hsl(265 var(--tint-bd-s) var(--tint-bd-l)); }
+svg .b-bad { fill: hsl(0 var(--tint-s) var(--tint-l)); stroke: hsl(0 50% 60%); }
+svg .b-good { fill: hsl(150 var(--tint-s) var(--tint-l)); stroke: hsl(150 45% 45%); }
+svg .b-pmt { fill: hsl(190 var(--tint-s) var(--tint-l)); stroke: hsl(190 var(--tint-bd-s) var(--tint-bd-l)); }
+svg .b-choice { fill: hsl(45 var(--tint-s) var(--tint-l)); stroke: hsl(45 50% 50%); }
+.key i.b-pmt { background: hsl(190 var(--tint-s) var(--tint-l)); }
+.key i.b-choice { background: hsl(45 var(--tint-s) var(--tint-l)); }
+section.cat h3 { font-size: 17px; margin: 22px 0 6px; }
+section.cat pre { overflow-x: auto; padding: 10px 12px; border-radius: 8px; font: 13px/1.5 var(--mono); }
+svg .bt { font: 600 13px var(--body); fill: var(--fg); }
+svg .bl { font: 13px var(--body); fill: var(--fg); }
+svg .rl { font: 600 14px var(--body); fill: var(--muted); }
+svg .ar { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg .ah { fill: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.key .sw { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.key i.b-you { background: hsl(215 var(--tint-s) var(--tint-l)); }
+.key i.b-mod { background: hsl(265 var(--tint-s) var(--tint-l)); }
+.key i.b-bad { background: hsl(0 var(--tint-s) var(--tint-l)); }
+.key i.b-good { background: hsl(150 var(--tint-s) var(--tint-l)); }

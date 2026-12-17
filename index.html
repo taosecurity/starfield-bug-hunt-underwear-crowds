@@ -2,289 +2,52 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bug Hunt: The Underwear Crowds</title>
-<meta name="description" content="How a player's Starfield crowds ended up in underwear, why two crowd mods caused it, and how a small patch fixed it.">
-<style>
-/* ==========================================================================================
-   house style: house.css (2026-11-29)
-   Taken from the Development Hub's style, with one change chosen on 2026-11-29: the menu is
-   240px wide (the hub had 220px). The group label comes from the PMT Guide (".rail .grp").
-   The rules that go with it are in the style guide beside this file (STYLE-GUIDE.md).
-   Keep every comment in this file free of private names, paths and commit hashes: the blocks
-   below are copied, comments and all, into public pages.
-
-   Every site is one self-contained page: copy the blocks a page needs into its <style>; never
-   link to this file. Each block below says which class names and ids the page must use.
-
-   Blocks, in order:
-     1. Theme variables (light, dark by system setting, dark by data-theme)
-     2. Base (box sizing, body text, links, headings, [hidden])
-     3. Layout and menu (.layout, nav.toc, links, edges, lit link, focus, hover, group labels)
-     4. Header (header#top, .eyebrow, h1, .lede, .byline)
-     5. Panels (section.cat, plus tints for tables and code inside panels, plus .card)
-     6. Richard is modding and What's new (section.cat.mods, section.cat.news)
-     7. Footer
-     8. Narrow screens (the menu becomes a row of chips)
-     9. Smooth scrolling (only when the reader allows motion)
-   ========================================================================================== */
-
-
-/* ---- 1. Theme variables ------------------------------------------------------------------
-   Names used by every block below. Light is the default; dark follows the system setting
-   unless the page sets data-theme="light", and data-theme="dark" forces dark.
-   --h is not set here: each panel, card and menu link sets its own hue, e.g. style="--h: 215".
-   --tint-th-* (table heads and code inside panels) is from the worked-example template that
-   Load Order Facts and Scene Hunt share; the hub has no tables, so it has no --tint-th-*. */
-:root {
-  --bg: #f5f6f8; --surface: #ffffff; --panel2: #edf0f5; --fg: #1b2130; --muted: #5b6476; --line: #dce0e8; --accent: #2f56c9;
-  --side: #141925; --side-text: #c9cfdb; --side-muted: #7f889b; --side-hover: #232a3a;
-  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, Consolas, monospace;
-  --tint-s: 70%; --tint-l: 95%; --tint-bd-s: 45%; --tint-bd-l: 85%; --tint-th-s: 55%; --tint-th-l: 90%;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #10131a; --surface: #181c25; --panel2: #232836; --fg: #e3e7ef; --muted: #9aa3b5; --line: #2c3240; --accent: #8ea6ff;
-  --side: #0b0e14; --side-text: #aab2c2; --side-muted: #6c7588; --side-hover: #1a1f2b;
-  --tint-s: 28%; --tint-l: 14%; --tint-bd-s: 25%; --tint-bd-l: 24%; --tint-th-s: 25%; --tint-th-l: 20%; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #10131a; --surface: #181c25; --panel2: #232836; --fg: #e3e7ef; --muted: #9aa3b5; --line: #2c3240; --accent: #8ea6ff;
-  --side: #0b0e14; --side-text: #aab2c2; --side-muted: #6c7588; --side-hover: #1a1f2b;
-  --tint-s: 28%; --tint-l: 14%; --tint-bd-s: 25%; --tint-bd-l: 24%; --tint-th-s: 25%; --tint-th-l: 20%; color-scheme: dark }
-
-
-/* ---- 2. Base ------------------------------------------------------------------------------
-   Body text is 15px with a line height of 1.6. There are no width caps on text.
-   [hidden] must win over "header, section { display: grid }" below, or sections that a search
-   hides stay on screen (the reference lists found this; keep it on any page that filters). */
-* { box-sizing: border-box; }
-html { background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); }
-a { color: var(--accent); }
-[hidden] { display: none !important; }
-h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
-h1 { font-size: 26px; font-weight: 650; }
-h2 { font-size: 21px; font-weight: 650; line-height: 1.3; }
-p { margin: 0; }
-li::marker { color: var(--muted); }
-
-
-/* ---- 3. Layout and menu --------------------------------------------------------------------
-   Markup:
-     <div class="layout">
-       <nav class="toc" aria-label="Sections"><ul>
-         <li><a class="sec" href="#top">Top</a></li>
-         <li class="gap"><a class="sec edge" style="--h: 25" href="#news">What's new</a></li>
-         <li class="grp">Group label</li>
-         <li><a class="sec edge" style="--h: 215" href="#some-id">Section name <span>12</span></a></li>
-         <li><a class="sub edge" style="--h: 215" href="#a-card">An indented link</a></li>
-       </ul></nav>
-       <main> header#top, sections, footer </main>
-     </div>
-   - .edge gives a link its 4px muted edge in the hue --h; give every link but Top an edge (as the hub does).
-   - .active is set by spy.js on the link of the section in view (with aria-current="location").
-   - li.gap adds space above a link; li.grp is a group label (small, muted, uppercase, as in the PMT Guide).
-   - <span> inside a link is a right-aligned count in mono; a.sub is an indented link.
-   - main keeps the 100rem maximum the pages already have.
-   - scroll-margin-top 16px: a page with a sticky search bar raises it on its sections (the
-     reference lists use 76px) and then sets data-spy-line on the menu larger than every
-     scroll-margin-top the page has, the narrow-screen ones included. */
-.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; align-items: start; }
-.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--side); color: var(--side-text);
-  padding-block: 20px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 12px; }
-.toc ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; }
-.toc li.gap { margin-top: 10px; }
-.toc li.grp { margin: 14px 0 4px 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--side-muted); line-height: 1.3; }
-.toc a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 4px; color: var(--side-text);
-  text-decoration: none; font-size: 14px; line-height: 1.3; }
-.toc a.sub { padding-left: 20px; }
-.toc a span { color: var(--side-muted); font: 12px var(--mono); }
-.toc a:hover, .toc a:focus-visible { background: var(--side-hover); color: #fff; }
-.toc a.active { background: rgba(255,255,255,.12); color: #fff; font-weight: 600; }
-.toc a.active:hover { background: rgba(255,255,255,.18); }
-.toc a.edge { box-shadow: inset 4px 0 0 hsl(var(--h) 30% 32%); }
-/* after .active, so focus always shows on the lit link too; light blue in both themes, since the menu is dark in both */
-.toc a:focus-visible { outline: 2px solid #8ea6ff; outline-offset: 1px; }
-main { max-width: 100rem; display: grid; gap: 28px; min-width: 0;
-  padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-header, section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 16px; }
-
-
-/* ---- 4. Header -----------------------------------------------------------------------------
-   Markup: <header id="top"> <p class="eyebrow">build line</p> <h1>Title</h1> <p class="lede">...</p>
-   <p class="byline">By ...</p> <p class="byline">hub line</p> (stat tiles stay as the page has them) </header> */
-header p { color: var(--muted); }
-.eyebrow { font: 12.5px/1.3 var(--mono); color: var(--muted); letter-spacing: .02em; }
-.lede { font-size: 16px; }
-.byline { font-size: 14px; }
-
-
-/* ---- 5. Panels -----------------------------------------------------------------------------
-   Explainer sections only (data tables keep their plain frames, user 2026-11-29).
-   Markup: <section id="..." class="cat" style="--h: 215"> <h2>Heading</h2> ... </section>
-   The panel's hue must match its menu link's --h. Lists inside a panel get the house spacing.
-   The table and code lines are the worked-example template's tints, for small
-   tables and code inside an explainer panel; leave them out if a page has neither.
-   .card: a tile inside a panel with a 5px top stripe in the panel's hue (the hub's cards). */
-section.cat { background: hsl(var(--h) var(--tint-s) var(--tint-l)); border: 1px solid hsl(var(--h) var(--tint-bd-s) var(--tint-bd-l));
-  border-radius: 14px; padding: 16px 18px 18px; }
-section.cat > h2 { font-size: 21px; padding-bottom: 6px; border-bottom: 1px solid hsl(var(--h) var(--tint-bd-s) var(--tint-bd-l)); }
-section.cat ul { margin: 0; padding-left: 1.25em; display: grid; gap: 6px; }
-section.cat th, section.cat td { border-bottom-color: hsl(var(--h) var(--tint-bd-s) var(--tint-bd-l)); }
-section.cat thead th { background: hsl(var(--h) var(--tint-th-s) var(--tint-th-l)); }
-section.cat code, section.cat pre { background: hsl(var(--h) var(--tint-th-s) var(--tint-th-l)); }
-section.cat pre code { background: none; }
-.card { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid hsl(var(--h) 60% 62%);
-  border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
-
-
-/* ---- 6. Richard is modding and What's new ---------------------------------------------------
-   Richard is modding (2026-12-03): a rose panel, hue 350, directly above What's new on every
-   public page. It has no menu link (Top lands on it). The dark theme gets a brighter rose tint.
-   Markup (word for word on every page):
-   <section id="richards-mods" class="cat mods" style="--h: 350"> <h2>Richard is modding</h2>
-     <ul> <li>Try Richard's mods at <a>Creations</a> and <a>Nexus Mods</a>.</li>
-     <li>Need help with Richard's mods? Visit <a>Help Richard Help You</a>. Read Richard's <a>Public Modding Tools guide</a>.</li> </ul> </section>
-   What's new: right after the Richard is modding panel, which itself comes right after the
-   header (after the stat tiles where a page has them). A warm panel, hue 25,
-   with the heading inside it; items newest first, each starting with a bold date.
-   Markup: <section id="news" class="cat news" style="--h: 25"> <h2>What's new</h2>
-     <ul> <li><strong>2026-11-29.</strong> A full sentence about the change.</li> ... </ul> </section>
-   Needs block 5. The id is the page's own (the hub uses "whats-new", the reference lists "news").
-   .news sets hue 25 even if the inline style is left out. */
-section.news { --h: 25; }
-section.mods { --h: 350; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) section.mods {
-  --tint-s: 42%; --tint-l: 24%; --tint-bd-s: 38%; --tint-bd-l: 35%; } }
-:root[data-theme="dark"] section.mods { --tint-s: 42%; --tint-l: 24%; --tint-bd-s: 38%; --tint-bd-l: 35%; }
-
-
-/* ---- 7. Footer -----------------------------------------------------------------------------
-   Centered, 12px, muted, with a top border; three <p> lines:
-   who made the page (with the YouTube link), the unofficial-page and trademark sentence, and the
-   link to the page's source repo. The exact wording is in the style guide. */
-footer { font-size: 12px; color: var(--muted); text-align: center; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
-
-
-/* ---- 8. Narrow screens ---------------------------------------------------------------------
-   At 860px and below the menu leaves the side and becomes a wrapping row of chips above the page
-   (the hub's breakpoint, the same as the reference lists'). Group labels become a full-width line
-   that starts a new row of chips. The 28px phone title is the sister sites'. */
-@media (max-width: 860px) {
-  .layout { display: block; }
-  .toc { position: static; height: auto; padding: 14px 16px; }
-  .toc ul { display: flex; flex-wrap: wrap; gap: 4px; }
-  .toc li.gap { margin-top: 0; }
-  .toc li.grp { flex-basis: 100%; margin: 6px 0 0 2px; }
-  .toc a.sub { padding-left: 10px; }
-  h1 { font-size: 28px; }
-  section.cat { padding: 14px 12px 16px; }
-}
-
-
-/* ---- 9. Smooth scrolling -------------------------------------------------------------------- */
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-
-
-/* ---- 10. Hide menu ---------------------------------------------------------------------------
-   For menu-toggle.js (2026-12-09). The script puts a "Hide menu" button at the top of the menu and a
-   "Show menu" button at the top of main, and sets class nomenu on the root element while the menu is
-   hidden. Narrow screens keep their row of chips and show neither button. */
-.menu-toggle { display: block; width: 100%; margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--side-hover); border-radius: 4px;
-  background: transparent; color: var(--side-muted); font: 13px var(--body); text-align: left; cursor: pointer; }
-.menu-toggle:hover, .menu-toggle:focus-visible { background: var(--side-hover); color: var(--side-text); }
-.menu-show { display: none; justify-self: start; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--surface); color: var(--fg); font: 13px var(--body); cursor: pointer; }
-.menu-show:hover, .menu-show:focus-visible { border-color: var(--accent); }
-html.nomenu .layout { grid-template-columns: minmax(0, 1fr); }
-html.nomenu .toc { display: none; }
-html.nomenu .menu-show { display: inline-block; }
-@media (max-width: 860px) {
-  .menu-toggle, .menu-show, html.nomenu .menu-show, [data-menu-toggle] { display: none; }
-  html.nomenu .toc { display: block; }
-}
-
-
-.lede { color: var(--muted); }
-.scroll { overflow-x: auto; max-width: 100%; }
-section.cat > *, figure { min-width: 0; }
-table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
-th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid hsl(var(--h) var(--tint-bd-s) var(--tint-bd-l)); }
-thead th { font-size: 13px; font-weight: 600; }
-tbody th { font-weight: 600; }
-code { font: 13px var(--mono); }
-figure { margin: 14px 0 0; }
-figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
-figure.diagram figcaption { margin: 0 0 8px; color: var(--fg); font-weight: 600; }
-figure.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
-figure.shot img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
-.shots { display: grid; gap: 18px; }
-svg .b { stroke-width: 1.2; }
-svg .b-you { fill: hsl(215 var(--tint-s) var(--tint-l)); stroke: hsl(215 var(--tint-bd-s) var(--tint-bd-l)); }
-svg .b-mod { fill: hsl(265 var(--tint-s) var(--tint-l)); stroke: hsl(265 var(--tint-bd-s) var(--tint-bd-l)); }
-svg .b-bad { fill: hsl(0 var(--tint-s) var(--tint-l)); stroke: hsl(0 50% 60%); }
-svg .b-good { fill: hsl(150 var(--tint-s) var(--tint-l)); stroke: hsl(150 45% 45%); }
-svg .b-pmt { fill: hsl(190 var(--tint-s) var(--tint-l)); stroke: hsl(190 var(--tint-bd-s) var(--tint-bd-l)); }
-svg .b-choice { fill: hsl(45 var(--tint-s) var(--tint-l)); stroke: hsl(45 50% 50%); }
-.key i.b-pmt { background: hsl(190 var(--tint-s) var(--tint-l)); }
-.key i.b-choice { background: hsl(45 var(--tint-s) var(--tint-l)); }
-section.cat h3 { font-size: 17px; margin: 22px 0 6px; }
-section.cat pre { overflow-x: auto; padding: 10px 12px; border-radius: 8px; font: 13px/1.5 var(--mono); }
-svg .bt { font: 600 13px var(--body); fill: var(--fg); }
-svg .bl { font: 13px var(--body); fill: var(--fg); }
-svg .rl { font: 600 14px var(--body); fill: var(--muted); }
-svg .ar { stroke: var(--muted); stroke-width: 1.6; fill: none; }
-svg .ah { fill: var(--muted); }
-.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
-.key .sw { display: inline-flex; align-items: center; gap: 6px; }
-.key i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
-.key i.b-you { background: hsl(215 var(--tint-s) var(--tint-l)); }
-.key i.b-mod { background: hsl(265 var(--tint-s) var(--tint-l)); }
-.key i.b-bad { background: hsl(0 var(--tint-s) var(--tint-l)); }
-.key i.b-good { background: hsl(150 var(--tint-s) var(--tint-l)); }
-
-</style>
+<meta name="description" content="How a player&#x27;s Starfield crowds ended up in underwear, why two crowd mods caused it, and how a small patch fixed it.">
+<link rel="canonical" href="https://taosecurity.github.io/starfield-bug-hunt-underwear-crowds/index.html">
+<link rel="stylesheet" href="assets/house.839a8aa387.css">
+<link rel="stylesheet" href="assets/kit.bca1a2c808.css">
+<link rel="stylesheet" href="assets/bughunt.0bdba28747.css">
 </head>
 <body>
 <div class="layout">
-<nav class="toc" aria-label="Sections" data-spy="a.sec"><ul>
+<nav class="toc" aria-label="Pages and sections" data-spy="a.sec"><ul>
 <li><a class="sec" href="#top">Top</a></li>
-<li class="gap"><a class="sec edge" style="--h: 25" href="#news">What's new</a></li>
-<li><a class="sec edge" style="--h: 215" href="#summary">Executive summary</a></li>
-<li><a class="sec edge" style="--h: 35" href="#question">The question</a></li>
-<li><a class="sec edge" style="--h: 265" href="#checked">What we checked</a></li>
-<li><a class="sec edge" style="--h: 160" href="#cause">The cause</a></li>
-<li><a class="sec edge" style="--h: 150" href="#fix">The fix</a></li>
-<li><a class="sec edge" style="--h: 190" href="#result">The result</a></li>
-<li><a class="sec edge" style="--h: 300" href="#get">Can I get the patch?</a></li>
-<li><a class="sec edge" style="--h: 120" href="#diy">Could you do this yourself?</a></li>
-<li><a class="sec edge" style="--h: 45" href="#lessons">Lessons for the next hunt</a></li>
+<li class="gap"><a class="sec edge h25" href="#whats-new">What&#x27;s new</a></li>
+<li><a class="sec edge h215" href="#summary">Executive summary</a></li>
+<li><a class="sec edge h35" href="#question">The question</a></li>
+<li><a class="sec edge h265" href="#checked">What we checked</a></li>
+<li><a class="sec edge h160" href="#cause">The cause</a></li>
+<li><a class="sec edge h150" href="#fix">The fix</a></li>
+<li><a class="sec edge h190" href="#result">The result</a></li>
+<li><a class="sec edge h300" href="#get">Can I get the patch?</a></li>
+<li><a class="sec edge h120" href="#diy">Could you do this yourself?</a></li>
+<li><a class="sec edge h45" href="#lessons">Lessons for the next hunt</a></li>
+<li><a class="sec edge h280" href="#credits">Credits and license</a></li>
 </ul></nav>
 <main>
 <header id="top">
-  <p class="eyebrow">Bug Hunt &middot; two crowd mods &middot; one patch &middot; page built 2026-12-12 18:04 UTC</p>
-  <h1>Bug Hunt: The Underwear Crowds</h1>
+  <p class="eyebrow">Bug Hunt &middot; two crowd mods &middot; one patch &middot; page built 2026-12-17</p>
+  <div class="titlebar"><h1>Bug Hunt: The Underwear Crowds</h1></div>
   <p class="lede">A player's crowds in Neon and New Atlantis suddenly stood around in their underwear. This page shows how we traced the problem to two crowd mods that undo each other, and how a small patch let the player keep both.</p>
-  <p class="byline">By <a href="https://github.com/taosecurity" target="_blank" rel="noopener">Richard Bejtlich</a> &middot; <a href="https://www.youtube.com/@RichardBejtlich" target="_blank" rel="noopener">Richard Presents Starfield Essentials</a> on YouTube</p>
+  <p class="byline">By <a href="https://github.com/taosecurity" target="_blank" rel="noopener">Richard Bejtlich</a>, <a href="https://www.youtube.com/@RichardBejtlich" target="_blank" rel="noopener">Richard Presents Starfield Essentials</a> on YouTube</p>
   <p class="byline">More Starfield tools and references are on the <a href="https://taosecurity.github.io/" target="_blank" rel="noopener">Richard Presents Development Hub</a>.</p>
+  
 </header>
 
-<section id="richards-mods" class="cat mods" style="--h: 350">
+<section id="richards-mods" class="cat mods h350">
   <h2>Richard is modding</h2>
   <ul>
     <li>Try Richard's mods at <a href="https://creations.bethesda.net/en/starfield/all?author_displayname=taosecurity" target="_blank" rel="noopener">Creations</a> and <a href="https://www.nexusmods.com/profile/taosecurity/mods" target="_blank" rel="noopener">Nexus Mods</a>.</li>
     <li>Need help with Richard's mods? Visit <a href="https://taosecurity.github.io/starfield-help-richard-help-you/" target="_blank" rel="noopener">Help Richard Help You</a>. Read Richard's <a href="https://taosecurity.github.io/starfield-pmt-guide/" target="_blank" rel="noopener">Public Modding Tools guide</a>.</li>
   </ul>
 </section>
+<section id="whats-new" class="cat news h25"><h2>What&#x27;s new</h2><ul><li><strong>2026-12-12.</strong> This page is new. It tells how a player&#x27;s crowds lost their clothes and how a small patch dressed them again with both crowd mods still installed.</li></ul></section>
 
-<section id="news" class="cat news" style="--h: 25">
-  <h2>What's new</h2>
-  <ul><li><strong>2026-12-12.</strong> This page is new. It tells how a player's crowds lost their clothes and how a small patch dressed them again with both crowd mods still installed.</li></ul>
-</section>
-
-<section id="summary" class="cat" style="--h: 215">
-  <h2>Executive summary</h2>
-  <ul><li>A player on Reddit found that about 60% of the crowd people in Neon and New Atlantis wore nothing but underwear. Akila was mostly fine.</li><li>The save was healthy. The cause was two mods that undo each other: <a href="https://creations.bethesda.net/en/starfield/details/62bca9d3-8fc2-46c1-934c-d23cd82fbf09/" target="_blank" rel="noopener">Starfield Crowd Overhaul</a> and <a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Better Crowd Citizens</a>.</li><li>Better Crowd Citizens gives crowd people a full human body. Crowd Overhaul's new clothes fit only the game's lighter crowd body, so they disappear on the human one.</li><li>Changing the load order can't fix this. Turning off either mod fixes it, and a small patch fixes it with both mods on.</li><li>The patch adds the human body to 138 of Crowd Overhaul's clothing pieces. On 2026-12-12 the player confirmed that their crowds are dressed again.</li><li>The patch is not public yet. We will release it only with the permission of Crowd Overhaul's author.</li><li>A player could find the cause alone with the free PMT tools, with or without an AI agent. Building the patch by hand takes xEdit or some C# code, and an AI agent can write that code.</li></ul><figure class="diagram"><figcaption id="d-flow">This diagram shows how a crowd person ends up in underwear, and how the patch changes the last step.</figcaption><div class="scroll"><svg viewBox="0 0 1140 310" role="img" aria-labelledby="d-flow" xmlns="http://www.w3.org/2000/svg">
+<div class="lead"><section class="cat h215" id="summary"><h2>Executive summary</h2>
+<ul><li>A player on Reddit found that about 60% of the crowd people in Neon and New Atlantis wore nothing but underwear. Akila was mostly fine.</li><li>The save was healthy. The cause was two mods that undo each other: <a href="https://creations.bethesda.net/en/starfield/details/62bca9d3-8fc2-46c1-934c-d23cd82fbf09/" target="_blank" rel="noopener">Starfield Crowd Overhaul</a> and <a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Better Crowd Citizens</a>.</li><li>Better Crowd Citizens gives crowd people a full human body. Crowd Overhaul's new clothes fit only the game's lighter crowd body, so they disappear on the human one.</li><li>Changing the load order can't fix this. Turning off either mod fixes it, and a small patch fixes it with both mods on.</li><li>The patch adds the human body to 138 of Crowd Overhaul's clothing pieces. On 2026-12-12 the player confirmed that their crowds are dressed again.</li><li>The patch is not public yet. We will release it only with the permission of Crowd Overhaul's author.</li><li>A player could find the cause alone with the free PMT tools, with or without an AI agent. Building the patch by hand takes xEdit or some C# code, and an AI agent can write that code.</li></ul><figure class="diagram"><figcaption id="d-flow">This diagram shows how a crowd person ends up in underwear, and how the patch changes the last step.</figcaption><div class="scroll"><svg viewBox="0 0 1140 310" role="img" aria-labelledby="d-flow" xmlns="http://www.w3.org/2000/svg">
 <defs><marker id="ah-d-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
 <text x="10" y="26" class="rl">Without the patch</text>
 <rect x="10" y="36" width="250" height="106" rx="8" class="b b-you"/>
@@ -335,33 +98,26 @@ svg .ah { fill: var(--muted); }
 <path d="M840 247.0 H877" class="ar" marker-end="url(#ah-d-flow)"/>
 </svg></div><div class="key"><span class="sw"><i class="b-you"></i>the game</span><span class="sw"><i class="b-mod"></i>the two crowd mods</span><span class="sw"><i class="b-bad"></i>the bug</span><span class="sw"><i class="b-good"></i>the fix</span></div></figure>
 </section>
-<section id="question" class="cat" style="--h: 35">
-  <h2>The question</h2>
-  <p>In December 2026, a player posted <a href="https://www.reddit.com/r/Starfield/comments/1yiq01v/npc_underwear_bug/" target="_blank" rel="noopener">NPC underwear bug</a> on r/Starfield. They wrote that the problem started all at once. It now hit about 60% of the people in the crowds, and it was worst in New Atlantis and Neon. Their screenshot from Neon is below.</p><p>The player shared their save, their plugin list, and three screenshots. They agreed to a link to their public post and asked us to keep their other details private, so this page doesn't name them. The Reddit post has the original question and replies.</p><figure class="shot"><a href="img/reddit-underwear-crowd.jpg" target="_blank" rel="noopener"><img src="img/reddit-underwear-crowd.jpg" width="1600" height="692" loading="lazy" alt="A Neon street outside the spaceport terminal. Most of the crowd people wear only gray underwear."></a><figcaption>This is the player's screenshot from the Reddit post. Most of the people near the Neon spaceport terminal wear only underwear.</figcaption></figure>
+<section class="cat h35" id="question"><h2>The question</h2>
+<p>In December 2026, a player posted <a href="https://www.reddit.com/r/Starfield/comments/1yiq01v/npc_underwear_bug/" target="_blank" rel="noopener">NPC underwear bug</a> on r/Starfield. They wrote that the problem started all at once. It now hit about 60% of the people in the crowds, and it was worst in New Atlantis and Neon. Their screenshot from Neon is below.</p><p>The player shared their save, their plugin list, and three screenshots. They agreed to a link to their public post and asked us to keep their other details private, so this page doesn't name them. The Reddit post has the original question and replies.</p><figure class="shot"><a href="img/reddit-underwear-crowd.jpg" target="_blank" rel="noopener"><img src="img/reddit-underwear-crowd.jpg" width="1600" height="692" loading="lazy" alt="A Neon street outside the spaceport terminal. Most of the crowd people wear only gray underwear."></a><figcaption>This is the player's screenshot from the Reddit post. Most of the people near the Neon spaceport terminal wear only underwear.</figcaption></figure>
 </section>
-<section id="checked" class="cat" style="--h: 265">
-  <h2>What we checked</h2>
-  <p>Every tool here only reads files. None of them changes the save or the plugins.</p><ol><li>We checked the save with <a href="https://github.com/taosecurity/sf-save-health" target="_blank" rel="noopener">sf-save-health</a>. It found nothing wrong, so the save was not the cause.</li><li>We read the plugin list. Starfield Crowd Overhaul loads at position 40, and Better Crowd Citizens loads last at position 42. Both mods change how crowd people look.</li><li>We read the mods' pages. Crowd Overhaul's page warns that &ldquo;Anything that changes the crowds will cause issues.&rdquo;</li><li>We compared the two mods' records with <a href="https://github.com/taosecurity/sf-mod-check" target="_blank" rel="noopener">sf-mod-check</a>. We followed the chain from a crowd person's record to the clothes the game picks for them, and we found where it breaks.</li></ol>
+<section class="cat h265" id="checked"><h2>What we checked</h2>
+<p>Every tool here only reads files. None of them changes the save or the plugins.</p><ol><li>We checked the save with <a href="https://github.com/taosecurity/sf-save-health" target="_blank" rel="noopener">sf-save-health</a>. It found nothing wrong, so the save was not the cause.</li><li>We read the plugin list. Starfield Crowd Overhaul loads at position 40, and Better Crowd Citizens loads last at position 42. Both mods change how crowd people look.</li><li>We read the mods' pages. Crowd Overhaul's page warns that &ldquo;Anything that changes the crowds will cause issues.&rdquo;</li><li>We compared the two mods' records with <a href="https://github.com/taosecurity/sf-mod-check" target="_blank" rel="noopener">sf-mod-check</a>. We followed the chain from a crowd person's record to the clothes the game picks for them, and we found where it breaks.</li></ol>
 </section>
-<section id="cause" class="cat" style="--h: 160">
-  <h2>The cause</h2>
-  <p>Starfield draws crowd people with a lighter body, the crowd race <code>HumanCrowdRace</code>, so a city can hold many of them. Each piece of clothing has one or more armor addons (<code>ARMA</code> records). An addon lists the races it fits. When the wearer's race is not on that list, the game draws nothing for that piece.</p><div class="scroll"><table><thead><tr><th>Mod</th><th>What it changes</th><th>What that means here</th></tr></thead><tbody><tr><th><a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Better Crowd Citizens</a></th><td>It gives 164 crowd records a template that picks a real human face and body (<code>HumanRace</code>). It adds <code>HumanRace</code> to 125 of the game's own crowd clothing addons.</td><td>Crowd people now have the full human body. The game's own crowd clothes still fit them.</td></tr><tr><th><a href="https://creations.bethesda.net/en/starfield/details/62bca9d3-8fc2-46c1-934c-d23cd82fbf09/" target="_blank" rel="noopener">Starfield Crowd Overhaul</a></th><td>It adds 165 new clothing addons. All of them fit only <code>HumanCrowdRace</code>. Its clothes make up 60% to 71% of the main clothing lists for Neon and New Atlantis.</td><td>Its clothes don't fit the human body that Better Crowd Citizens gives.</td></tr></tbody></table></div><p>A person with Better Crowd Citizens' human body who draws a Crowd Overhaul outfit has no addon that fits. The game draws only the body, and the body comes with underwear.</p><p>Akila was mostly spared. Better Crowd Citizens wins the 51 Akila crowd records, the 12 crowd outfits, and the 3 hat lists that both mods change.</p><p>Load order can't fix it. Load order only decides which mod's copy of a record wins. Better Crowd Citizens also changes 113 crowd records that Crowd Overhaul never touches, and those people keep the human body whatever the order.</p>
+<section class="cat h160" id="cause"><h2>The cause</h2>
+<p>Starfield draws crowd people with a lighter body, the crowd race <code>HumanCrowdRace</code>, so a city can hold many of them. Each piece of clothing has one or more armor addons (<code>ARMA</code> records). An addon lists the races it fits. When the wearer's race is not on that list, the game draws nothing for that piece.</p><div class="scroll"><table><thead><tr><th>Mod</th><th>What it changes</th><th>What that means here</th></tr></thead><tbody><tr><th><a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Better Crowd Citizens</a></th><td>It gives 164 crowd records a template that picks a real human face and body (<code>HumanRace</code>). It adds <code>HumanRace</code> to 125 of the game's own crowd clothing addons.</td><td>Crowd people now have the full human body. The game's own crowd clothes still fit them.</td></tr><tr><th><a href="https://creations.bethesda.net/en/starfield/details/62bca9d3-8fc2-46c1-934c-d23cd82fbf09/" target="_blank" rel="noopener">Starfield Crowd Overhaul</a></th><td>It adds 165 new clothing addons. All of them fit only <code>HumanCrowdRace</code>. Its clothes make up 60% to 71% of the main clothing lists for Neon and New Atlantis.</td><td>Its clothes don't fit the human body that Better Crowd Citizens gives.</td></tr></tbody></table></div><p>A person with Better Crowd Citizens' human body who draws a Crowd Overhaul outfit has no addon that fits. The game draws only the body, and the body comes with underwear.</p><p>Akila was mostly spared. Better Crowd Citizens wins the 51 Akila crowd records, the 12 crowd outfits, and the 3 hat lists that both mods change.</p><p>Load order can't fix it. Load order only decides which mod's copy of a record wins. Better Crowd Citizens also changes 113 crowd records that Crowd Overhaul never touches, and those people keep the human body whatever the order.</p>
 </section>
-<section id="fix" class="cat" style="--h: 150">
-  <h2>The fix</h2>
-  <p>The patch is one small light plugin, <code>CrowdOverhaulCitizensPatch.esm</code>. Its masters are <code>Starfield.esm</code> and Crowd Overhaul's <code>starfield_crowd_overhaul_z.esm</code>. It adds no new records.</p><ul><li>It copies 138 of Crowd Overhaul's clothing addons and puts <code>HumanRace</code> first in each one's list of extra races. Better Crowd Citizens uses the same method on the game's own clothes.</li><li>It leaves out Crowd Overhaul's 27 crowd hair addons. Better Crowd Citizens leaves the game's crowd hair alone too.</li><li>It changes no Bethesda record. It can't clash with other mods that edit the game's own clothes.</li><li>We compared each of the 138 copies with Crowd Overhaul's record byte by byte. The only change is the added race, plus a few empty default fields that the game's own records always carry.</li></ul><p>Load Crowd Overhaul first, then Better Crowd Citizens, then the patch. Better Crowd Citizens must load after Crowd Overhaul because it changes the crowd outfits and the Akila crowd records that both mods touch. The patch can load anywhere after Crowd Overhaul.</p>
+<section class="cat h150" id="fix"><h2>The fix</h2>
+<p>The patch is one small light plugin, <code>CrowdOverhaulCitizensPatch.esm</code>. Its masters are <code>Starfield.esm</code> and Crowd Overhaul's <code>starfield_crowd_overhaul_z.esm</code>. It adds no new records.</p><ul><li>It copies 138 of Crowd Overhaul's clothing addons and puts <code>HumanRace</code> first in each one's list of extra races. Better Crowd Citizens uses the same method on the game's own clothes.</li><li>It leaves out Crowd Overhaul's 27 crowd hair addons. Better Crowd Citizens leaves the game's crowd hair alone too.</li><li>It changes no Bethesda record. It can't clash with other mods that edit the game's own clothes.</li><li>We compared each of the 138 copies with Crowd Overhaul's record byte by byte. The only change is the added race, plus a few empty default fields that the game's own records always carry.</li></ul><p>Load Crowd Overhaul first, then Better Crowd Citizens, then the patch. Better Crowd Citizens must load after Crowd Overhaul because it changes the crowd outfits and the Akila crowd records that both mods touch. The patch can load anywhere after Crowd Overhaul.</p>
 </section>
-<section id="result" class="cat" style="--h: 190">
-  <h2>The result</h2>
-  <p>The player first turned off Better Crowd Citizens, and the crowds were dressed again right away. Then they turned it back on and added the patch to keep both mods. On 2026-12-12 they reported that the patch works.</p><p>They saw some very minor clipping on one male body type, where skin shows through the clothes. The patch doesn't change any clothing model. The clipping comes from putting crowd clothes on a full human body, which is what Better Crowd Citizens does. <a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Its Nexus page</a> lists it as a current issue: &ldquo;Some outfits are having tiny issue that NPC's skin clip through the clothes.&rdquo;</p><div class="shots"><figure class="shot"><a href="img/fixed-neon-crowd.jpg" target="_blank" rel="noopener"><img src="img/fixed-neon-crowd.jpg" width="1600" height="546" loading="lazy" alt="A wide view of a Neon street near Sieghart&#x27;s Outfitters. Every person in the crowd is dressed."></a><figcaption>Neon with the patch. Every person in the crowd near Sieghart's Outfitters is dressed.</figcaption></figure><figure class="shot"><a href="img/fixed-new-atlantis-clipping.jpg" target="_blank" rel="noopener"><img src="img/fixed-new-atlantis-clipping.jpg" width="1600" height="657" loading="lazy" alt="A New Atlantis plaza. A man in a gray shirt and vest stands with his arms crossed. Small skin-colored patches show through the chest of his shirt."></a><figcaption>New Atlantis with the patch. The people are dressed, and small skin-colored patches show through the shirts of the two men in front. This is the minor clipping.</figcaption></figure><figure class="shot"><a href="img/fixed-neon-clipping.jpg" target="_blank" rel="noopener"><img src="img/fixed-neon-clipping.jpg" width="1520" height="1090" loading="lazy" alt="A Neon walkway. Several dressed people walk toward the camera, and two men sit on a bench."></a><figcaption>Neon with the patch. The player sent this view along with the clipping shot. Everyone is dressed.</figcaption></figure></div>
+<section class="cat h190" id="result"><h2>The result</h2>
+<p>The player first turned off Better Crowd Citizens, and the crowds were dressed again right away. Then they turned it back on and added the patch to keep both mods. On 2026-12-12 they reported that the patch works.</p><p>They saw some very minor clipping on one male body type, where skin shows through the clothes. The patch doesn't change any clothing model. The clipping comes from putting crowd clothes on a full human body, which is what Better Crowd Citizens does. <a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Its Nexus page</a> lists it as a current issue: &ldquo;Some outfits are having tiny issue that NPC's skin clip through the clothes.&rdquo;</p><div class="shots"><figure class="shot"><a href="img/fixed-neon-crowd.jpg" target="_blank" rel="noopener"><img src="img/fixed-neon-crowd.jpg" width="1600" height="546" loading="lazy" alt="A wide view of a Neon street near Sieghart&#x27;s Outfitters. Every person in the crowd is dressed."></a><figcaption>Neon with the patch. Every person in the crowd near Sieghart's Outfitters is dressed.</figcaption></figure><figure class="shot"><a href="img/fixed-new-atlantis-clipping.jpg" target="_blank" rel="noopener"><img src="img/fixed-new-atlantis-clipping.jpg" width="1600" height="657" loading="lazy" alt="A New Atlantis plaza. A man in a gray shirt and vest stands with his arms crossed. Small skin-colored patches show through the chest of his shirt."></a><figcaption>New Atlantis with the patch. The people are dressed, and small skin-colored patches show through the shirts of the two men in front. This is the minor clipping.</figcaption></figure><figure class="shot"><a href="img/fixed-neon-clipping.jpg" target="_blank" rel="noopener"><img src="img/fixed-neon-clipping.jpg" width="1520" height="1090" loading="lazy" alt="A Neon walkway. Several dressed people walk toward the camera, and two men sit on a bench."></a><figcaption>Neon with the patch. The player sent this view along with the clipping shot. Everyone is dressed.</figcaption></figure></div>
 </section>
-<section id="get" class="cat" style="--h: 300">
-  <h2>Can I get the patch?</h2>
-  <p>Not yet. The patch changes records from Starfield Crowd Overhaul, a paid Creation. We will release it only with the permission of that mod's author, and this page will say so here when it's out.</p><p>If you have the same problem today, turn off one of the two mods. Turning off Better Crowd Citizens fixed it right away for the player.</p>
+<section class="cat h300" id="get"><h2>Can I get the patch?</h2>
+<p>Not yet. The patch changes records from Starfield Crowd Overhaul, a paid Creation. We will release it only with the permission of that mod's author, and this page will say so here when it's out.</p><p>If you have the same problem today, turn off one of the two mods. Turning off Better Crowd Citizens fixed it right away for the player.</p>
 </section>
-<section id="diy" class="cat" style="--h: 120">
-  <h2>Could you do this yourself?</h2>
-  <p>Yes, mostly. Everything we used to find the cause is free and public. It is part of Richard's Public Modding Tools (PMT). The patch is the one step that needs more than PMT when you work by hand. The guide <a href="https://taosecurity.github.io/starfield-pmt-guide/" target="_blank" rel="noopener">Using Richard's Public Modding Tools</a> covers both ways of working. <a href="https://taosecurity.github.io/starfield-pmt-guide/manual/index.html" target="_blank" rel="noopener">Part 1</a> runs the commands by hand, and <a href="https://taosecurity.github.io/starfield-pmt-guide/ai/index.html" target="_blank" rel="noopener">Part 2</a> has an AI agent run them for you.</p><div class="scroll"><table><thead><tr><th>Step</th><th>By hand, with no AI</th><th>With an AI agent</th></tr></thead><tbody><tr><th>Find the cause</th><td>Yes. Five PMT commands find it.</td><td>Yes. The agent runs the same commands and explains what they show.</td></tr><tr><th>Build the patch</th><td>Partly. PMT has no command for this kind of patch, so you need xEdit or some C# code.</td><td>Yes. The agent can write the BuildKit code and build the plugin.</td></tr><tr><th>Prove the patch</th><td>Yes, with one sf-mod-check command.</td><td>Yes, with the same command.</td></tr><tr><th>Cost</th><td>Free.</td><td>The tools are free, but the agent is usually a paid service.</td></tr></tbody></table></div><figure class="diagram"><figcaption id="d-diy">This diagram shows the seven steps from a bug report to a tested patch, and which tool does each one.</figcaption><div class="scroll"><svg viewBox="0 0 1140 278" role="img" aria-labelledby="d-diy" xmlns="http://www.w3.org/2000/svg">
+<section class="cat h120" id="diy"><h2>Could you do this yourself?</h2>
+<p>Yes, mostly. Everything we used to find the cause is free and public. It is part of Richard's Public Modding Tools (PMT). The patch is the one step that needs more than PMT when you work by hand. The guide <a href="https://taosecurity.github.io/starfield-pmt-guide/" target="_blank" rel="noopener">Using Richard's Public Modding Tools</a> covers both ways of working. <a href="https://taosecurity.github.io/starfield-pmt-guide/manual/index.html" target="_blank" rel="noopener">Part 1</a> runs the commands by hand, and <a href="https://taosecurity.github.io/starfield-pmt-guide/ai/index.html" target="_blank" rel="noopener">Part 2</a> has an AI agent run them for you.</p><div class="scroll"><table><thead><tr><th>Step</th><th>By hand, with no AI</th><th>With an AI agent</th></tr></thead><tbody><tr><th>Find the cause</th><td>Yes. Five PMT commands find it.</td><td>Yes. The agent runs the same commands and explains what they show.</td></tr><tr><th>Build the patch</th><td>Partly. PMT has no command for this kind of patch, so you need xEdit or some C# code.</td><td>Yes. The agent can write the BuildKit code and build the plugin.</td></tr><tr><th>Prove the patch</th><td>Yes, with one sf-mod-check command.</td><td>Yes, with the same command.</td></tr><tr><th>Cost</th><td>Free.</td><td>The tools are free, but the agent is usually a paid service.</td></tr></tbody></table></div><figure class="diagram"><figcaption id="d-diy">This diagram shows the seven steps from a bug report to a tested patch, and which tool does each one.</figcaption><div class="scroll"><svg viewBox="0 0 1140 278" role="img" aria-labelledby="d-diy" xmlns="http://www.w3.org/2000/svg">
 <defs><marker id="ah-d-diy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
 <text x="10" y="26" class="rl">Find the cause with PMT</text>
 <rect x="10" y="36" width="250" height="90" rx="8" class="b b-pmt"/>
@@ -416,172 +172,23 @@ sf-mod-check find --type ARMA --plugin starfield_crowd_overhaul_z.esm --where &q
 :: ...and none of them also lists the human body.
 sf-mod-check find --type ARMA --plugin starfield_crowd_overhaul_z.esm --where &quot;AdditionalRaces has HumanRace&quot;</code></pre><p>Step 4 is the answer. The first command finds all 165 of Crowd Overhaul's clothing pieces, and the second finds none. Step 3 shows that Better Crowd Citizens added the human body to the game's own crowd clothes. Nothing did the same for Crowd Overhaul's clothes. We checked these commands with sf-mod-check 0.33.0 on 2026-12-12, using the Nexus copy of Better Crowd Citizens. Its file is named <code>Better Crowd Citizens.esm</code>, and the Creations copy's file is <code>better crowd citizens_ck2.esm</code>.</p><p>PMT can't build this patch for you. Its patch command, <code>sf-mod-check patch</code>, builds conflict patches that choose which mod wins each record or field. It can't add a new entry to a list. You have two choices.</p><ul><li>In <a href="https://github.com/TES5Edit/TES5Edit" target="_blank" rel="noopener">xEdit</a>, copy Crowd Overhaul's clothing pieces into a new plugin as overrides, leaving out its 27 crowd hair pieces. Then add <code>HumanRace</code> to each one's Additional Races list. That's 138 edits by hand, unless you write an xEdit script to do them.</li><li>If you write C#, <a href="https://github.com/taosecurity/BuildKit" target="_blank" rel="noopener">BuildKit</a> and <a href="https://github.com/taosecurity/sf-mod-build" target="_blank" rel="noopener">sf-mod-build</a> build the patch from code. Our builder is about 120 lines long.</li></ul><p>Either way, one command proves the result. It compares each record in the patch with Crowd Overhaul's copy and lists what changed, byte by byte. For this patch it reports 138 changed records.</p><pre><code>sf-mod-check find --plugin CrowdOverhaulCitizensPatch.esm --raw-diff</code></pre><h3>With an AI agent</h3><p>An AI coding agent can run the same commands and explain the results in plain words. Part 2 of the PMT guide shows how to set one up. In Claude Code, the <a href="https://github.com/taosecurity/starfield-agent" target="_blank" rel="noopener">starfield-agent</a> plugin adds skills and safety guards for the PMT tools. Other agents can follow the AGENTS.md file that comes with each tool.</p><p>You can ask in plain words. For example, you could say: &ldquo;Half the crowds in Neon are in their underwear. Here are my save and my Plugins.txt. Check the save with sf-save-health, then use sf-mod-check to find which mods cause it.&rdquo; The agent can also write and build the BuildKit patch, which is the hardest step by hand. That is how this page's patch was made. Richard made the decisions, and Claude Code ran the PMT tools and wrote the builder.</p><p>Keep three cautions in mind. The agent's service sees what the agent reads, including file names, log text, and your character's name in the save. Read the guide's <a href="https://taosecurity.github.io/starfield-pmt-guide/appendix/guardrails.html" target="_blank" rel="noopener">Guardrails for AI use</a> page before you start, and use <code>--redact</code> on reports you share. Check the agent's claims against each tool's own report, and keep the decisions about what to install and share for yourself.</p>
 </section>
-<section id="lessons" class="cat" style="--h: 45">
-  <h2>Lessons for the next hunt</h2>
-  <ul><li>When a healthy save suddenly misbehaves, look at what changed in the mod list first.</li><li>Read the warnings on mod pages. Crowd Overhaul's page said that anything that changes the crowds would cause issues, and that was the answer.</li><li>Clothes that vanish usually mean a race mismatch. Check whether the wearer's race is on each armor addon's race list.</li><li>Load order decides which mod's copy of a record wins. It can't help when one mod changes records that the other never touches.</li><li>A patch can extend another mod's records without changing any Bethesda record.</li></ul>
+<section class="cat h45" id="lessons"><h2>Lessons for the next hunt</h2>
+<ul><li>When a healthy save suddenly misbehaves, look at what changed in the mod list first.</li><li>Read the warnings on mod pages. Crowd Overhaul's page said that anything that changes the crowds would cause issues, and that was the answer.</li><li>Clothes that vanish usually mean a race mismatch. Check whether the wearer's race is on each armor addon's race list.</li><li>Load order decides which mod's copy of a record wins. It can't help when one mod changes records that the other never touches.</li><li>A patch can extend another mod's records without changing any Bethesda record.</li></ul>
 </section>
+<section class="cat h280" id="credits"><h2>Credits and license</h2>
+<p>Starfield Crowd Overhaul is by zone79. Better Crowd Citizens is by BB-84. Thank you to the player who shared their save and screenshots. I am the developer, and Claude is the programmer.</p>
+</section></div>
 
-<footer><p><a href="https://github.com/taosecurity" target="_blank" rel="noopener">Richard Bejtlich</a> of Richard Presents Starfield Essentials made this page: <a href="https://www.youtube.com/@RichardBejtlich" target="_blank" rel="noopener">youtube.com/@RichardBejtlich</a>.</p><p>This is an unofficial page, not made or endorsed by Bethesda. Starfield is a trademark of ZeniMax Media. Starfield Crowd Overhaul is by zone79. Better Crowd Citizens is by BB-84. Thank you to the player who shared their save and screenshots. I am the developer, and Claude is the programmer.</p><p>The source is at <a href="https://github.com/taosecurity/starfield-bug-hunt-underwear-crowds" target="_blank" rel="noopener">github.com/taosecurity/starfield-bug-hunt-underwear-crowds</a>.</p></footer>
+
+<footer>
+  <p><a href="https://github.com/taosecurity" target="_blank" rel="noopener">Richard Bejtlich</a> of Richard Presents Starfield Essentials made this page: <a href="https://www.youtube.com/@RichardBejtlich" target="_blank" rel="noopener">youtube.com/@RichardBejtlich</a>.</p>
+  <p>This is an unofficial page, not made or endorsed by Bethesda. Starfield is a trademark of ZeniMax Media.</p>
+  <p>The source is at <a href="https://github.com/taosecurity/starfield-bug-hunt-underwear-crowds" target="_blank" rel="noopener">github.com/taosecurity/starfield-bug-hunt-underwear-crowds</a>.</p>
+</footer>
 </main>
 </div>
-<script>
-/* Menu highlight (2026-11-29)
-   Lights the menu link of the section in view. It is the same script on every Richard Presents page. Inline it in a <script> at the end of <body>;
-   it has no dependencies and changes nothing but the links' "active" class and aria-current.
-
-   Settings, as attributes on the menu element (all optional):
-     data-spy="a.sec"      which links inside the menu take part (default: every a[href^="#"]). A page can use
-                           a.sec so the indented card links never light up.
-     data-spy-line="100"   how far from the top of the window, in px, a section's top must reach to count as
-                           "in view" (default 100). Keep it larger than the sections' scroll-margin-top, so a
-                           menu click always lights the section it jumped to.
-   The menu element is the first element with a data-spy attribute, or else the first .toc.
-
-   window.houseSpy.refresh() asks for a fresh check. The script already rechecks after scrolling, resizing,
-   an address-bar change, any change in the page's size (a search that hides rows or sections, a fold that
-   opens, a chart that draws) and any change to a section's hidden, class or style attribute, so a page
-   rarely needs it. */
-(function () {
-  'use strict';
-  // At the end of <body> it starts at once; anywhere earlier it waits for the page to be parsed.
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  function start() {
-    var menu = document.querySelector('[data-spy]') || document.querySelector('.toc');
-    if (!menu) return;
-    var sel = menu.getAttribute('data-spy') || 'a[href^="#"]';
-    var line = parseFloat(menu.getAttribute('data-spy-line'));
-    if (!(line >= 0)) line = 100;
-    var found;
-    try { found = [].slice.call(menu.querySelectorAll(sel)); } catch (err) { return; }   // a bad selector turns it off, quietly
-
-    function byId(raw) {   // an id as written, or as the address bar percent-encodes it
-      var el = document.getElementById(raw);
-      if (!el) { try { el = document.getElementById(decodeURIComponent(raw)); } catch (err) { el = null; } }
-      return el;
-    }
-    var pairs = [], targets = [];   // pairs: each taking-part link and its section; targets: the sections, in page order
-    found.forEach(function (a) {
-      var href = a.getAttribute('href') || '';
-      if (href.charAt(0) !== '#' || href.length < 2) return;
-      var t = byId(href.slice(1));
-      if (!t) return;
-      pairs.push({ a: a, t: t });
-      if (targets.indexOf(t) < 0) targets.push(t);
-    });
-    if (!targets.length) return;
-    targets.sort(function (x, y) { return x.compareDocumentPosition(y) & 4 ? -1 : 1; });   // 4 = y follows x
-
-    // A section a search or filter has hidden (display: none, on itself or a parent) has no boxes; it is never lit.
-    function shown(t) { return t.getClientRects().length > 0; }
-
-    // The section the address bar points at (a menu click, Back/Forward or a shared link sets it), if it is on screen.
-    // The hash may name the section itself or anything inside it.
-    function hashSection(vis) {
-      var el = location.hash.length > 1 ? byId(location.hash.slice(1)) : null;
-      while (el && vis.indexOf(el) < 0) el = el.parentElement;
-      if (!el) return null;
-      var r = el.getBoundingClientRect();
-      return r.top < window.innerHeight && r.bottom > 0 ? el : null;
-    }
-
-    var current, queued = false;   // current starts undefined, so the first check always sets the links
-    function update() {
-      queued = false;
-      var vis = targets.filter(shown), cur = null;
-      if (vis.length) {
-        cur = vis[0];
-        for (var i = 0; i < vis.length; i++) { if (vis[i].getBoundingClientRect().top <= line) cur = vis[i]; }
-        // At the very bottom the sections near the end can't reach the line: light the one the reader jumped to if it
-        // is on screen, else the last one. Not when the whole page fits.
-        var h = document.documentElement.scrollHeight;
-        var bottom = h > window.innerHeight && Math.ceil(window.innerHeight + window.scrollY) >= h - 4;
-        if (bottom) {
-          // only a jump to a section after the one at the line counts; an old jump the reader scrolled past doesn't
-          var jumped = hashSection(vis);
-          cur = jumped && vis.indexOf(jumped) > vis.indexOf(cur) ? jumped : vis[vis.length - 1];
-        }
-      }
-      if (cur === current) return;
-      current = cur;
-      pairs.forEach(function (p) {
-        var on = p.t === cur;
-        p.a.classList.toggle('active', on);
-        if (on) p.a.setAttribute('aria-current', 'location'); else p.a.removeAttribute('aria-current');
-      });
-    }
-    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-
-    window.addEventListener('hashchange', queue);
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    window.addEventListener('load', queue);
-    if ('ResizeObserver' in window) new ResizeObserver(queue).observe(document.body);
-    if ('MutationObserver' in window) {
-      var mo = new MutationObserver(queue);
-      targets.forEach(function (t) { mo.observe(t, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); });
-    }
-    window.houseSpy = { refresh: queue };
-    update();
-  }
-})();
-
-</script>
-<script>
-/* Hide menu (2026-12-09)
-   Lets the reader hide the left menu so the page gets the whole width, which helps wide tables. It adds a
-   "Hide menu" button at the top of the menu (.toc) and, while the menu is hidden, a "Show menu" button at the
-   top of <main>. Any other element on the page with a data-menu-toggle attribute also toggles it and shows
-   "Hide menu" or "Show menu" to match. The choice is remembered for each page in localStorage when the browser
-   allows it, and the page works the same without it. At 860px and below the menu is a row of chips above the
-   page, so the buttons are not shown there.
-
-   Inline it in a <script> at the end of <body>, after spy.js. It needs the "Hide menu" block of house.css.
-   window.houseMenu.hide(), .show() and .toggle() let a page's own script change it. */
-(function () {
-  'use strict';
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  function start() {
-    var root = document.documentElement;
-    var toc = document.querySelector('.layout > .toc') || document.querySelector('.toc');
-    var main = document.querySelector('main');
-    if (!toc || !main || window.houseMenu) return;
-    var key = 'house-nomenu:' + location.pathname;
-    var hideBtn = button('Hide menu', 'menu-toggle');
-    var showBtn = button('Show menu', 'menu-show');
-    toc.insertBefore(hideBtn, toc.firstChild);
-    main.insertBefore(showBtn, main.firstChild);
-    var extra = [].slice.call(document.querySelectorAll('[data-menu-toggle]'));
-    extra.forEach(function (b) { b.addEventListener('click', toggle); });
-
-    function button(text, cls) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = cls;
-      b.textContent = text;
-      b.addEventListener('click', function () { toggle(); (root.classList.contains('nomenu') ? showBtn : hideBtn).focus(); });
-      return b;
-    }
-    function apply(off) {
-      root.classList.toggle('nomenu', off);
-      extra.forEach(function (b) {
-        b.textContent = off ? 'Show menu' : 'Hide menu';
-        b.setAttribute('aria-pressed', off ? 'true' : 'false');
-      });
-      if (window.houseSpy && window.houseSpy.refresh) window.houseSpy.refresh();
-    }
-    function set(off) {
-      apply(off);
-      try { localStorage.setItem(key, off ? '1' : '0'); } catch (err) { /* storage blocked: the choice lasts until the page is closed */ }
-    }
-    function toggle() { set(!root.classList.contains('nomenu')); }
-
-    var saved = false;
-    try { saved = localStorage.getItem(key) === '1'; } catch (err) { saved = false; }
-    apply(saved);
-    window.houseMenu = { hide: function () { set(true); }, show: function () { set(false); }, toggle: toggle };
-  }
-})();
-
-</script>
+<script src="assets/kit.063303c34e.js"></script>
+<script src="assets/spy.bb87367892.js"></script>
+<script src="assets/menu-toggle.2c3394fd64.js"></script>
 </body>
 </html>
