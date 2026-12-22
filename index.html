@@ -7,13 +7,14 @@
 <title>Bug Hunt: The Underwear Crowds</title>
 <meta name="description" content="How a player&#x27;s Starfield crowds ended up in underwear, why two crowd mods caused it, and how a small patch fixed it.">
 <link rel="canonical" href="https://taosecurity.github.io/starfield-bug-hunt-underwear-crowds/index.html">
-<link rel="stylesheet" href="assets/house.839a8aa387.css">
+<link rel="stylesheet" href="assets/house.1b1444414a.css">
 <link rel="stylesheet" href="assets/kit.bca1a2c808.css">
 <link rel="stylesheet" href="assets/bughunt.0bdba28747.css">
 </head>
 <body>
 <div class="layout">
-<nav class="toc" aria-label="Pages and sections" data-spy="a.sec"><ul>
+<nav class="toc" aria-label="Pages and sections" data-spy="a.sec" data-menu-key="bug-hunt-underwear-crowds"><ul>
+<li class="hub"><a href="https://taosecurity.github.io/">Richard Presents Dev Hub</a></li>
 <li><a class="sec" href="#top">Top</a></li>
 <li class="gap"><a class="sec edge h25" href="#whats-new">What&#x27;s new</a></li>
 <li><a class="sec edge h215" href="#summary">Executive summary</a></li>
@@ -29,7 +30,7 @@
 </ul></nav>
 <main>
 <header id="top">
-  <p class="eyebrow">Bug Hunt &middot; two crowd mods &middot; one patch &middot; page built 2026-12-17</p>
+  <p class="eyebrow">Bug Hunt &middot; two crowd mods &middot; one patch &middot; page built 2026-12-21</p>
   <div class="titlebar"><h1>Bug Hunt: The Underwear Crowds</h1></div>
   <p class="lede">A player's crowds in Neon and New Atlantis suddenly stood around in their underwear. This page shows how we traced the problem to two crowd mods that undo each other, and how a small patch let the player keep both.</p>
   <p class="byline">By <a href="https://github.com/taosecurity" target="_blank" rel="noopener">Richard Bejtlich</a>, <a href="https://www.youtube.com/@RichardBejtlich" target="_blank" rel="noopener">Richard Presents Starfield Essentials</a> on YouTube</p>
@@ -44,7 +45,7 @@
     <li>Need help with Richard's mods? Visit <a href="https://taosecurity.github.io/starfield-help-richard-help-you/" target="_blank" rel="noopener">Help Richard Help You</a>. Read Richard's <a href="https://taosecurity.github.io/starfield-pmt-guide/" target="_blank" rel="noopener">Public Modding Tools guide</a>.</li>
   </ul>
 </section>
-<section id="whats-new" class="cat news h25"><h2>What&#x27;s new</h2><ul><li><strong>2026-12-12.</strong> This page is new. It tells how a player&#x27;s crowds lost their clothes and how a small patch dressed them again with both crowd mods still installed.</li></ul></section>
+<section id="whats-new" class="cat news h25"><h2>What&#x27;s new</h2><ul><li><strong>2026-12-21.</strong> The menu now starts with a link to the <a href="https://taosecurity.github.io/" target="_blank" rel="noopener">Richard Presents Development Hub</a>, which lists Richard&#x27;s other Starfield sites and tools.</li><li><strong>2026-12-12.</strong> This page is new. It tells how a player&#x27;s crowds lost their clothes and how a small patch dressed them again with both crowd mods still installed.</li></ul></section>
 
 <div class="lead"><section class="cat h215" id="summary"><h2>Executive summary</h2>
 <ul><li>A player on Reddit found that about 60% of the crowd people in Neon and New Atlantis wore nothing but underwear. Akila was mostly fine.</li><li>The save was healthy. The cause was two mods that undo each other: <a href="https://creations.bethesda.net/en/starfield/details/62bca9d3-8fc2-46c1-934c-d23cd82fbf09/" target="_blank" rel="noopener">Starfield Crowd Overhaul</a> and <a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Better Crowd Citizens</a>.</li><li>Better Crowd Citizens gives crowd people a full human body. Crowd Overhaul's new clothes fit only the game's lighter crowd body, so they disappear on the human one.</li><li>Changing the load order can't fix this. Turning off either mod fixes it, and a small patch fixes it with both mods on.</li><li>The patch adds the human body to 138 of Crowd Overhaul's clothing pieces. On 2026-12-12 the player confirmed that their crowds are dressed again.</li><li>The patch is not public yet. We will release it only with the permission of Crowd Overhaul's author.</li><li>A player could find the cause alone with the free PMT tools, with or without an AI agent. Building the patch by hand takes xEdit or some C# code, and an AI agent can write that code.</li></ul><figure class="diagram"><figcaption id="d-flow">This diagram shows how a crowd person ends up in underwear, and how the patch changes the last step.</figcaption><div class="scroll"><svg viewBox="0 0 1140 310" role="img" aria-labelledby="d-flow" xmlns="http://www.w3.org/2000/svg">
@@ -187,8 +188,8 @@ sf-mod-check find --type ARMA --plugin starfield_crowd_overhaul_z.esm --where &q
 </footer>
 </main>
 </div>
-<script src="assets/kit.f498950157.js"></script>
+<script src="assets/kit.fe2c1f35d0.js"></script>
 <script src="assets/spy.4c040438c5.js"></script>
-<script src="assets/menu-toggle.a6ccdea9df.js"></script>
+<script src="assets/menu-toggle.6bfcdd509d.js"></script>
 </body>
 </html>
