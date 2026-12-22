@@ -2,7 +2,7 @@
 
 This repository is a static GitHub Pages site with one page.
 
-- `index.html` is the whole page. Its CSS and its two scripts are inline: one lights the menu link of the section in view, and one adds a button that hides the menu so the page gets the whole width. It loads nothing from other sites.
+- `index.html` is the whole page. Its CSS and scripts are files in `assets/` (names end in a content hash): `spy.*.js` lights the menu link of the section in view, and `menu-toggle.*.js` adds the button that hides the menu. It loads nothing from other sites.
 - `img/` holds the four screenshots the page shows (`reddit-underwear-crowd.jpg` and three `fixed-*.jpg`).
 - `.nojekyll` makes GitHub Pages serve the files as they are.
 
