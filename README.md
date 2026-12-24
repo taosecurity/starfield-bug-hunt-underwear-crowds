@@ -39,4 +39,4 @@ Starfield Crowd Overhaul is by zone79, and Better Crowd Citizens is by BB-84. Ri
 
 This is an unofficial page, not made or endorsed by Bethesda. Starfield is a trademark of ZeniMax Media.
 
-The page is `index.html`, with its images in `img/`, its styles and scripts in `assets/`, and no external dependencies. Its code (layout and menu) is under the MIT license; see [LICENSE](LICENSE).
+The page is `index.html`, with its images in `img/`, its styles and scripts in `assets/`, and no external dependencies. Its code (layout and menu) is under the MIT license; see [LICENSE](LICENSE). Starfield and its names, text and data belong to their owners.
