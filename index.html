@@ -26,11 +26,11 @@
 <li><a class="sec edge h300" href="#get">Can I get the patch?</a></li>
 <li><a class="sec edge h120" href="#diy">Could you do this yourself?</a></li>
 <li><a class="sec edge h45" href="#lessons">Lessons for the next hunt</a></li>
-<li><a class="sec edge h280" href="#credits">Credits and license</a></li>
+<li><a class="sec edge h280" href="#credits">About this page</a></li>
 </ul></nav>
 <main>
 <header id="top">
-  <p class="eyebrow">Bug Hunt &middot; two crowd mods &middot; one patch &middot; page built 2026-12-21</p>
+  <p class="eyebrow">138 clothing pieces fixed &middot; Bug Hunt &middot; two crowd mods &middot; one patch &middot; fix confirmed 2026-12-12 &middot; page built 2026-12-24</p>
   <div class="titlebar"><h1>Bug Hunt: The Underwear Crowds</h1></div>
   <p class="lede">A player's crowds in Neon and New Atlantis suddenly stood around in their underwear. This page shows how we traced the problem to two crowd mods that undo each other, and how a small patch let the player keep both.</p>
   <p class="byline">By <a href="https://github.com/taosecurity" target="_blank" rel="noopener">Richard Bejtlich</a>, <a href="https://www.youtube.com/@RichardBejtlich" target="_blank" rel="noopener">Richard Presents Starfield Essentials</a> on YouTube</p>
@@ -45,7 +45,7 @@
     <li>Need help with Richard's mods? Visit <a href="https://taosecurity.github.io/starfield-help-richard-help-you/" target="_blank" rel="noopener">Help Richard Help You</a>. Read Richard's <a href="https://taosecurity.github.io/starfield-pmt-guide/" target="_blank" rel="noopener">Public Modding Tools guide</a>.</li>
   </ul>
 </section>
-<section id="whats-new" class="cat news h25"><h2>What&#x27;s new</h2><ul><li><strong>2026-12-21.</strong> The menu now starts with a link to the <a href="https://taosecurity.github.io/" target="_blank" rel="noopener">Richard Presents Development Hub</a>, which lists Richard&#x27;s other Starfield sites and tools.</li><li><strong>2026-12-12.</strong> This page is new. It tells how a player&#x27;s crowds lost their clothes and how a small patch dressed them again with both crowd mods still installed.</li></ul></section>
+<section id="whats-new" class="cat news h25"><h2>What&#x27;s new</h2><ul><li><strong>2026-12-24.</strong> The page now matches the other Richard Presents pages: the line at the top always has the same order, the last panel is About this page, and the footer links to the place to report a mistake.</li><li><strong>2026-12-21.</strong> The menu now starts with a link to the <a href="https://taosecurity.github.io/" target="_blank" rel="noopener">Richard Presents Development Hub</a>, which lists Richard&#x27;s other Starfield sites and tools.</li><li><strong>2026-12-12.</strong> This page is new. It tells how a player&#x27;s crowds lost their clothes and how a small patch dressed them again with both crowd mods still installed.</li></ul></section>
 
 <div class="lead"><section class="cat h215" id="summary"><h2>Executive summary</h2>
 <ul><li>A player on Reddit found that about 60% of the crowd people in Neon and New Atlantis wore nothing but underwear. Akila was mostly fine.</li><li>The save was healthy. The cause was two mods that undo each other: <a href="https://creations.bethesda.net/en/starfield/details/62bca9d3-8fc2-46c1-934c-d23cd82fbf09/" target="_blank" rel="noopener">Starfield Crowd Overhaul</a> and <a href="https://www.nexusmods.com/starfield/mods/6218" target="_blank" rel="noopener">Better Crowd Citizens</a>.</li><li>Better Crowd Citizens gives crowd people a full human body. Crowd Overhaul's new clothes fit only the game's lighter crowd body, so they disappear on the human one.</li><li>Changing the load order can't fix this. Turning off either mod fixes it, and a small patch fixes it with both mods on.</li><li>The patch adds the human body to 138 of Crowd Overhaul's clothing pieces. On 2026-12-12 the player confirmed that their crowds are dressed again.</li><li>The patch is not public yet. We will release it only with the permission of Crowd Overhaul's author.</li><li>A player could find the cause alone with the free PMT tools, with or without an AI agent. Building the patch by hand takes xEdit or some C# code, and an AI agent can write that code.</li></ul><figure class="diagram"><figcaption id="d-flow">This diagram shows how a crowd person ends up in underwear, and how the patch changes the last step.</figcaption><div class="scroll"><svg viewBox="0 0 1140 310" role="img" aria-labelledby="d-flow" xmlns="http://www.w3.org/2000/svg">
@@ -176,15 +176,15 @@ sf-mod-check find --type ARMA --plugin starfield_crowd_overhaul_z.esm --where &q
 <section class="cat h45" id="lessons"><h2>Lessons for the next hunt</h2>
 <ul><li>When a healthy save suddenly misbehaves, look at what changed in the mod list first.</li><li>Read the warnings on mod pages. Crowd Overhaul's page said that anything that changes the crowds would cause issues, and that was the answer.</li><li>Clothes that vanish usually mean a race mismatch. Check whether the wearer's race is on each armor addon's race list.</li><li>Load order decides which mod's copy of a record wins. It can't help when one mod changes records that the other never touches.</li><li>A patch can extend another mod's records without changing any Bethesda record.</li></ul>
 </section>
-<section class="cat h280" id="credits"><h2>Credits and license</h2>
+<section class="cat about h280" id="credits"><h2>About this page</h2>
 <p>Starfield Crowd Overhaul is by zone79. Better Crowd Citizens is by BB-84. Thank you to the player who shared their save and screenshots. I am the developer, and Claude is the programmer.</p>
-</section></div>
+<p>The page code is under the MIT license. Starfield and its names, text and data belong to their owners.</p></section></div>
 
 
 <footer>
   <p><a href="https://github.com/taosecurity" target="_blank" rel="noopener">Richard Bejtlich</a> of Richard Presents Starfield Essentials made this page: <a href="https://www.youtube.com/@RichardBejtlich" target="_blank" rel="noopener">youtube.com/@RichardBejtlich</a>.</p>
   <p>This is an unofficial page, not made or endorsed by Bethesda. Starfield is a trademark of ZeniMax Media.</p>
-  <p>The source is at <a href="https://github.com/taosecurity/starfield-bug-hunt-underwear-crowds" target="_blank" rel="noopener">github.com/taosecurity/starfield-bug-hunt-underwear-crowds</a>.</p>
+  <p>The source is at <a href="https://github.com/taosecurity/starfield-bug-hunt-underwear-crowds" target="_blank" rel="noopener">github.com/taosecurity/starfield-bug-hunt-underwear-crowds</a>. Found a mistake? <a href="https://github.com/taosecurity/starfield-bug-hunt-underwear-crowds/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>.</p>
 </footer>
 </main>
 </div>

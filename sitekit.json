@@ -8,6 +8,12 @@
   "spy.js": "assets/spy.4c040438c5.js"
  },
  "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'",
+ "facts": {
+  "counts": [
+   "138 clothing pieces fixed"
+  ],
+  "game": ""
+ },
  "files": [
   ".nojekyll",
   "assets/bughunt.0bdba28747.css",
@@ -18,12 +24,12 @@
   "assets/spy.4c040438c5.js",
   "index.html"
  ],
- "fingerprint": "sha256:c37be63ac62ba44380e20da5607d4c6121436d15e25db582eca2b31f0d60d5cf",
+ "fingerprint": "sha256:442757bec0c18f9ef3f2ae152bfd9d77f382fe90864413849340e8deb7eecd9c",
  "kit": "1",
  "pages": {
   "index.html": {
-   "date": "2026-12-21",
-   "hash": "378ac9c37bbdc00f987a6a1134211555d487ff9d4e145fa1120324baedcd759e"
+   "date": "2026-12-24",
+   "hash": "ada2a41b3b28bab51270c5acbc703613521170031b2105eb1719b0ddc2e50a94"
   }
  },
  "schema": 1
